@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+venv/
+fleet_ssh.config
+clusters.yaml

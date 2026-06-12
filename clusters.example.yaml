@@ -1,0 +1,28 @@
+# clusters.yaml — fleet topology for gen_config.py
+# Each cluster gets one Host block in the generated SSH config.
+
+clusters:
+
+  gpu-cluster-east:
+    display_name: "GPU Cluster East"
+    teleport_cluster: "gpu-cluster-east"    # label as seen in: tsh ls
+    nodes:
+      head:
+        - hostname: head01.gpu-cluster-east.internal
+      login:
+        - hostname: login01.gpu-cluster-east.internal
+        - hostname: login02.gpu-cluster-east.internal
+
+  gpu-cluster-west:
+    display_name: "GPU Cluster West"
+    teleport_cluster: "gpu-cluster-west"
+    nodes:
+      head:
+        - hostname: head01.gpu-cluster-west.internal
+      login:
+        - hostname: login01.gpu-cluster-west.internal
+
+  # Set ignore: true to skip a cluster in config generation
+  decommissioned-cluster:
+    teleport_cluster: "old-cluster"
+    ignore: true
