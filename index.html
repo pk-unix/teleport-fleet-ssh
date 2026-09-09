@@ -29,6 +29,19 @@ th{color:var(--muted);font-weight:600}
 a{color:var(--accent2)}
 footer{border-top:1px solid var(--border);margin-top:60px;padding:28px 0;color:var(--muted);font-size:13px}
 .note{background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;padding:12px 16px;margin:18px 0;font-size:14px;color:var(--muted)}
+
+.term-window{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:20px 0;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.term-titlebar{background:#1b222d;padding:9px 14px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--border)}
+.term-titlebar .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.term-titlebar .dot.r{background:#ff5f57}.term-titlebar .dot.y{background:#febc2e}.term-titlebar .dot.g{background:#28c840}
+.term-path{margin-left:12px;color:var(--muted);font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.term-body{background:#0a0d12;padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre}
+.term-prompt{color:#4ee16b}
+.term-ok{color:#4ee16b}
+.term-warn{color:#f2c14e}
+.term-err{color:#ff6b6b}
+.term-muted{color:var(--muted)}
+.term-cyan{color:#7cd6ff}
 </style>
 </head>
 <body>
@@ -36,10 +49,36 @@ footer{border-top:1px solid var(--border);margin-top:60px;padding:28px 0;color:v
 <div class="wrap">
 <div class="hero" id="top">
 <h1>teleport-fleet-ssh</h1>
-<p>- Active Teleport session (`tsh login`)</p>
+<p>Generate Teleport SSH <code>ProxyCommand</code> configs for large HPC/GPU cluster fleets from a single YAML definition. Keeps <code>~/.ssh/config</code> untouched &mdash; all routing lives in a dedicated file used with <code>ssh -F</code>.</p>
 </div>
 
 <div class="clone-box">git clone https://github.com/pk-unix/teleport-fleet-ssh.git<br>cd teleport-fleet-ssh</div>
+<h2>What it looks like</h2>
+<div class="term-window">
+  <div class="term-titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-path">~/teleport-fleet-ssh</span></div>
+  <div class="term-body"><span class="term-prompt">$</span> python gen_config.py --config clusters.yaml --proxy teleport.example.com --user pravin --out ~/.config/teleport/fleet.config
+Parsed 12 clusters, 3,847 nodes from clusters.yaml
+<span class="term-ok">✓ Wrote ~/.config/teleport/fleet.config</span>
+
+<span class="term-prompt">$</span> cat ~/.config/teleport/fleet.config
+<span class="term-cyan">Host gpu-cluster-east-head01</span>
+    HostName head01.gpu-cluster-east.internal
+    ProxyCommand tsh proxy ssh --cluster=gpu-cluster-east %r@%h:%p
+    User pravin
+
+<span class="term-cyan">Host gpu-cluster-west-login01</span>
+    HostName login01.gpu-cluster-west.internal
+    ProxyCommand tsh proxy ssh --cluster=gpu-cluster-west %r@%h:%p
+    User pravin
+
+<span class="term-muted">... 3,845 more hosts ...</span>
+
+<span class="term-prompt">$</span> ssh -F ~/.config/teleport/fleet.config pravin@gpu-cluster-east-head01
+<span class="term-ok">✓ Connected via Teleport proxy teleport.example.com</span>
+pravin@head01:~$</div>
+</div>
+<p class="note">This is an illustrative example of real command output &mdash; the actual config generated depends on your clusters.yaml.</p>
+
 <h2>Source</h2>
 <h3>clusters.example.yaml</h3>
 <pre><code class="language-yaml"># clusters.yaml — fleet topology for gen_config.py
